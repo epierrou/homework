@@ -150,4 +150,204 @@ const WEEKS = [
       ]},
     ],
   },
+  {
+    id: "2026-v47",
+    title: "Vecka 47 – Food & shopping",
+    due: "2026-11-16",
+    note: "Veckans glosor – tänk på att ni ska kunna skriva meningar med orden.",
+    words: [
+      { sv: "frukost", en: "breakfast", sentences: [
+        "I eat [breakfast] at seven o'clock.",
+        "Eggs and toast are a good [breakfast].",
+      ]},
+      { sv: "middag", en: "dinner", sentences: [
+        "We have [dinner] at six.",
+        "What's for [dinner] tonight?",
+      ]},
+      { sv: "limpor", en: "loaves of bread", sentences: [
+        "The baker makes ten [loaves of bread] every morning.",
+        "We buy two [loaves of bread] at the shop.",
+      ]},
+      { sv: "ost", en: "cheese", sentences: [
+        "I put [cheese] on my sandwich.",
+        "Mice love [cheese].",
+      ]},
+      { sv: "flingor", en: "cereal", sentences: [
+        "I eat [cereal] with milk.",
+        "This [cereal] has too much sugar.",
+      ]},
+      { sv: "vitlök", en: "garlic", sentences: [
+        "[Garlic] has a very strong smell.",
+        "Mum puts [garlic] in the pasta sauce.",
+      ]},
+      { sv: "godis", en: "sweets", sentences: [
+        "We eat [sweets] on Saturdays.",
+        "Too many [sweets] are bad for your teeth.",
+      ]},
+      { sv: "recept", en: "recipes", sentences: [
+        "My grandma has lots of old [recipes].",
+        "We look for [recipes] on the internet.",
+      ]},
+      { sv: "färdig", en: "done", sentences: [
+        "I am [done] with my homework!",
+        "Is the cake [done] yet?",
+      ]},
+      { sv: "tidningar", en: "magazines", sentences: [
+        "I read [magazines] about football.",
+        "There are many [magazines] in the shop.",
+      ]},
+      { sv: "snabbt", en: "fast", sentences: [
+        "My brother runs very [fast].",
+        "Don't eat so [fast]!",
+      ]},
+      { sv: "sakta", en: "slowly", sentences: [
+        "The old dog walks [slowly].",
+        "Please speak [slowly].",
+      ]},
+      { sv: "smör", en: "butter", sentences: [
+        "I put [butter] on my bread.",
+        "We need [butter] for the cookies.",
+      ]},
+      { sv: "livsmedelsaffär", en: "grocery shop", sentences: [
+        "We buy food at the [grocery shop].",
+        "The [grocery shop] closes at nine.",
+      ]},
+      { sv: "ägg", en: "egg", sentences: [
+        "I eat a boiled [egg] for breakfast.",
+        "Crack the [egg] into the bowl.",
+      ]},
+    ],
+  },
+  {
+    id: "2026-v46",
+    title: "Vecka 46 – At the restaurant",
+    due: "2026-11-09",
+    note: "Kom ihåg att ni även ska kunna skriva in orden i meningar.",
+    words: [
+      { sv: "kypare", en: "waiter", sentences: [
+        "The [waiter] brings us the menu.",
+        "Can we ask the [waiter] for some water?",
+      ]},
+      { sv: "skål", en: "bowl", sentences: [
+        "I eat my soup from a [bowl].",
+        "Put the apples in the big [bowl].",
+      ]},
+      { sv: "sugrör", en: "straw", sentences: [
+        "I drink my juice with a [straw].",
+        "Can I have a [straw], please?",
+      ]},
+      { sv: "utan", en: "without", sentences: [
+        "I want a pizza [without] onions.",
+        "I can't live [without] music!",
+      ]},
+      { sv: "road", en: "amused", sentences: [
+        "The children were [amused] by the funny clown.",
+        "My teacher did not look [amused].",
+      ]},
+      { sv: "knä", en: "lap", sentences: [
+        "The cat is sleeping in my [lap].",
+        "Put the napkin in your [lap].",
+      ]},
+      { sv: "hämnd", en: "revenge", sentences: [
+        "My sister took [revenge] and ate my candy.",
+        "The team wants [revenge] after losing the game.",
+      ]},
+      { sv: "nöjd", en: "pleased", sentences: [
+        "The teacher is [pleased] with our work.",
+        "I am very [pleased] with my new bike.",
+      ]},
+      { sv: "gurka", en: "cucumber", sentences: [
+        "I put [cucumber] in my salad.",
+        "The [cucumber] is long and green.",
+      ]},
+      { sv: "svamp", en: "mushrooms", sentences: [
+        "I don't like [mushrooms] on my pizza.",
+        "We picked [mushrooms] in the forest.",
+      ]},
+      { sv: "kyckling", en: "chicken", sentences: [
+        "We eat [chicken] and rice.",
+        "The [chicken] lays an egg every day.",
+      ]},
+      { sv: "mjölk", en: "milk", sentences: [
+        "I drink a glass of [milk].",
+        "We need [milk] for the pancakes.",
+      ]},
+      { sv: "räkor", en: "prawns", sentences: [
+        "My dad loves [prawns] with mayonnaise.",
+        "We eat [prawns] at Midsummer.",
+      ]},
+      { sv: "restaurang", en: "restaurant", sentences: [
+        "We eat at a [restaurant] on my birthday.",
+        "The new [restaurant] is very popular.",
+      ]},
+    ],
+  },
+  {
+    id: "2026-v41",
+    title: "Vecka 41 – Clothes & colours",
+    due: "2026-10-05",
+    note: "Tänk på att ni ska kunna skriva meningar med orden.",
+    words: [
+      { sv: "elever", en: "pupils", sentences: [
+        "There are 25 [pupils] in my class.",
+        "The [pupils] play outside at break.",
+      ]},
+      { sv: "ha på sig", en: "wear", sentences: [
+        "I [wear] a jacket when it is cold.",
+        "What will you [wear] to the party?",
+      ]},
+      { sv: "kavaj", en: "blazer", sentences: [
+        "Dad wears a [blazer] at work.",
+        "My [blazer] is dark blue.",
+      ]},
+      { sv: "slips", en: "tie", sentences: [
+        "Grandpa wears a [tie] on Sundays.",
+        "Can you help me with my [tie]?",
+      ]},
+      { sv: "föräldrar", en: "parents", sentences: [
+        "My [parents] work at a hospital.",
+        "The [parents] come to the school party.",
+      ]},
+      { sv: "mode", en: "fashion", sentences: [
+        "My sister loves [fashion] and clothes.",
+        "Big jackets are in [fashion] now.",
+      ]},
+      { sv: "olika", en: "different", sentences: [
+        "We have [different] favourite colours.",
+        "My twin and I look [different].",
+      ]},
+      { sv: "gemenskap", en: "community", sentences: [
+        "Our school is a friendly [community].",
+        "The [community] helps to clean the park.",
+      ]},
+      { sv: "utmattad", en: "exhausted", sentences: [
+        "I am [exhausted] after the football game.",
+        "The dog is [exhausted] after the long walk.",
+      ]},
+      { sv: "lila", en: "purple", sentences: [
+        "My bike is [purple].",
+        "Grapes can be green or [purple].",
+      ]},
+      { sv: "gul", en: "yellow", sentences: [
+        "The sun is [yellow].",
+        "I have a [yellow] raincoat.",
+      ]},
+      { sv: "rosa", en: "pink", sentences: [
+        "Flamingos are [pink].",
+        "My little sister loves [pink] dresses.",
+      ]},
+      { sv: "grön", en: "green", sentences: [
+        "The grass is [green].",
+        "You can cross when the light turns [green].",
+      ]},
+      { sv: "blå", en: "blue", sentences: [
+        "The sky is [blue] today.",
+        "My favourite colour is [blue].",
+      ]},
+      { sv: "svart", en: "black", sentences: [
+        "Our cat is [black].",
+        "I wear [black] shoes.",
+      ]},
+    ],
+  },
 ];
