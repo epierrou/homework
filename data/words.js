@@ -19,6 +19,98 @@
  */
 const WEEKS = [
   {
+    id: "2026-v50",
+    title: "Vecka 50 – Numbers 0–20",
+    due: "2026-12-07",
+    note: "Siffror 0–20 på engelska.",
+    words: [
+      { sv: "noll", en: "zero", sentences: [
+        "It is [zero] degrees outside today.",
+        "Our team scored [zero] goals.",
+      ]},
+      { sv: "ett", en: "one", sentences: [
+        "I have [one] little brother.",
+        "There is only [one] cookie left!",
+      ]},
+      { sv: "två", en: "two", sentences: [
+        "A bike has [two] wheels.",
+        "Birds have [two] legs.",
+      ]},
+      { sv: "tre", en: "three", sentences: [
+        "I have [three] pets at home.",
+        "The cat is [three] years old.",
+      ]},
+      { sv: "fyra", en: "four", sentences: [
+        "A dog has [four] legs.",
+        "We are [four] people in my family.",
+      ]},
+      { sv: "fem", en: "five", sentences: [
+        "I have [five] fingers on each hand.",
+        "School starts in [five] minutes.",
+      ]},
+      { sv: "sex", en: "six", sentences: [
+        "An insect has [six] legs.",
+        "I wake up at [six] o'clock.",
+      ]},
+      { sv: "sju", en: "seven", sentences: [
+        "There are [seven] days in a week.",
+        "My little sister is [seven] years old.",
+      ]},
+      { sv: "åtta", en: "eight", sentences: [
+        "A spider has [eight] legs.",
+        "We eat dinner at [eight] o'clock.",
+      ]},
+      { sv: "nio", en: "nine", sentences: [
+        "I go to bed at [nine] o'clock.",
+        "There are [nine] cats on the roof.",
+      ]},
+      { sv: "tio", en: "ten", sentences: [
+        "I have [ten] toes.",
+        "Count to [ten] and open your eyes!",
+      ]},
+      { sv: "elva", en: "eleven", sentences: [
+        "A football team has [eleven] players.",
+        "My cousin is [eleven] years old.",
+      ]},
+      { sv: "tolv", en: "twelve", sentences: [
+        "There are [twelve] months in a year.",
+        "We eat lunch at [twelve] o'clock.",
+      ]},
+      { sv: "tretton", en: "thirteen", sentences: [
+        "My sister turns [thirteen] next week.",
+        "There are [thirteen] apples in the bowl.",
+      ]},
+      { sv: "fjorton", en: "fourteen", sentences: [
+        "I have [fourteen] books on my shelf.",
+        "The bus comes in [fourteen] minutes.",
+      ]},
+      { sv: "femton", en: "fifteen", sentences: [
+        "Our break is [fifteen] minutes long.",
+        "I can do [fifteen] jumps in a row.",
+      ]},
+      { sv: "sexton", en: "sixteen", sentences: [
+        "My cousin is [sixteen] years old.",
+        "There are [sixteen] chairs in the classroom.",
+      ]},
+      { sv: "sjutton", en: "seventeen", sentences: [
+        "My big brother is [seventeen] years old.",
+        "I found [seventeen] shells on the beach.",
+      ]},
+      { sv: "arton", en: "eighteen", sentences: [
+        "In Sweden you can vote when you are [eighteen].",
+        "There are [eighteen] eggs in the box.",
+      ]},
+      { sv: "nitton", en: "nineteen", sentences: [
+        "I have [nineteen] stickers in my book.",
+        "Grandma has [nineteen] grandchildren.",
+      ]},
+      { sv: "tjugo", en: "twenty", sentences: [
+        "There are [twenty] pupils in my class.",
+        "I can count to [twenty] in English!",
+      ]},
+    ],
+  },
+  {
     id: "2026-v49",
     title: "Vecka 49 – Food & school lunch",
     due: "2026-11-30",
