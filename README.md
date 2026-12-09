@@ -1,6 +1,7 @@
 # Glosträning 📚
 
-En liten webbsida för att öva veckans engelska glosor på ett roligt sätt.
+En liten webbsida för att öva veckans glosor på ett roligt sätt – engelska för Olivia
+och spanska för Astrid. På startsidan väljer man vem som ska öva.
 Fungerar i mobilen och på datorn, kräver ingen inloggning och sparar framstegen (stjärnor
 och egna meningar) i webbläsaren.
 
@@ -16,12 +17,13 @@ och egna meningar) i webbläsaren.
 | 🧱 Bygg meningen | Sätt ihop blandade ord till en mening |
 | ✍️ Skriv meningar | Skriv egna meningar med orden – sajten kollar stor bokstav, punkt och att ordet finns med |
 
-Varje övning ger 0–3 stjärnor. Engelska ord och meningar kan läsas upp (🔊).
+Varje övning ger 0–3 stjärnor. Ord och meningar kan läsas upp (🔊) på rätt språk.
+På spanska godkänns svar även utan accenter och ¿ ¡ (sidan visar då rätt stavning).
 
 ## Lägga till nya glosor varje vecka
 
 1. Öppna `add.html` på sajten (länken "Lägg till nya glosor" längst ner på startsidan).
-2. Klistra in glosorna, en per rad: `svenska - engelska`.
+2. Välj barn och språk och klistra in glosorna, en per rad: `svenska - engelska`.
    Exempelmeningar läggs till efter `|`, med [hakparenteser] runt ordet:
    `socker - sugar | Add two cups of [sugar]. | Too much [sugar] is bad for your teeth.`
 3. Kopiera koden som skapas och klistra in den direkt efter `const WEEKS = [` i `data/words.js`.

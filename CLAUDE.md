@@ -1,7 +1,10 @@
 # CLAUDE.md
 
 Glosträning – a static vocabulary practice site (index.html, app.js, style.css).
-Weekly word lists live in `data/words.js` (the `WEEKS` array, newest week first).
+Two children use it: Olivia (English) and Astrid (Spanish). The start page lets you pick a child.
+`data/words.js` holds `KIDS` and the weekly word lists (`WEEKS`, newest first).
+Each week has `kid` (olivia/astrid) and `lang` ("en" or "es"); the foreign word is stored
+under that language code (`en:` or `es:`).
 
 ## Git
 - Commit as the repo owner, not as Claude:
@@ -11,7 +14,8 @@ Weekly word lists live in `data/words.js` (the `WEEKS` array, newest week first)
 
 ## Adding a week
 When given a screenshot of the week's words ("glosor"), add a new block at the top
-of `WEEKS` in `data/words.js`: id `YYYY-vNN`, title, due date of the test, the
+of `WEEKS` in `data/words.js`: id `<kid>-YYYY-vNN` (Olivia's older weeks use `YYYY-vNN`), `kid`, `lang`, title, due date of the test, the
 teacher's note, and every word with `sv`, `en` and two short, simple example
-sentences (kid level) with the English word in [brackets].
+sentences (kid level, in the week's language) with the exact word/phrase in [brackets].
+If it is unclear which child the words are for, ask.
 Check that all exercises load without errors before committing.

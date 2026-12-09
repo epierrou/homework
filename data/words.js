@@ -1,25 +1,85 @@
 /*
  * ============================================================
- *  VECKANS GLOSOR – här lägger du till nya veckor
+ *  GLOSOR – här lägger du till nya veckor
  * ============================================================
  *
- *  Lägg till en ny vecka ÖVERST i listan (kopiera ett block och ändra).
- *  Enklast: öppna add.html på sajten, klistra in glosorna och kopiera koden
- *  den skapar hit.
+ *  KIDS:   vilka som övar. Färg och emoji går att ändra fritt.
  *
- *  - id:     unikt namn, t.ex. "2026-v49"
+ *  WEEKS:  en vecka per block. Lägg till en ny vecka ÖVERST i listan.
+ *  Enklast: öppna add.html på sajten, klistra in glosorna och kopiera koden.
+ *
+ *  - id:     unikt namn, t.ex. "astrid-2026-v51"
+ *  - kid:    vems glosor (id från KIDS, t.ex. "olivia" eller "astrid")
+ *  - lang:   språket: "en" = engelska, "es" = spanska
  *  - title:  rubriken som visas
  *  - due:    datum för förhöret (ÅÅÅÅ-MM-DD)
  *  - note:   valfri text från läraren
- *  - words:  sv = svenska, en = engelska,
+ *  - words:  sv = svenska, en/es = ordet på det andra språket,
  *            sentences = exempelmeningar. Sätt [hakparenteser] runt
  *            ordet i meningen, så används det i lucktext-övningen.
  *            Meningar är valfria – utan dem hoppar sajten över
  *            mening-övningarna för det ordet.
  */
+const KIDS = [
+  { id: "olivia", name: "Olivia", emoji: "🦊", color: "#5b5bd6" },
+  { id: "astrid", name: "Astrid", emoji: "🐼", color: "#d6336c" },
+];
+
 const WEEKS = [
   {
+    id: "astrid-2026-v51",
+    kid: "astrid",
+    lang: "es",
+    title: "Vecka 51 – El tiempo (vädret)",
+    due: "2026-12-14",
+    note: "Spanska: väder.",
+    words: [
+      { sv: "vilket väder är det?", es: "¿qué tiempo hace?", sentences: [
+        "Abuela, [¿qué tiempo hace?]",
+        "Hola Pedro, [¿qué tiempo hace?]",
+      ]},
+      { sv: "det är bra/fint väder", es: "hace buen tiempo", sentences: [
+        "Hoy [hace buen tiempo].",
+        "En verano [hace buen tiempo] en España.",
+      ]},
+      { sv: "det är dåligt väder", es: "hace mal tiempo", sentences: [
+        "En noviembre [hace mal tiempo] en Suecia.",
+        "No vamos a la playa porque [hace mal tiempo].",
+      ]},
+      { sv: "det är soligt", es: "hace sol", sentences: [
+        "[Hace sol] y vamos a la playa.",
+        "Hoy [hace sol] en Madrid.",
+      ]},
+      { sv: "det är varmt", es: "hace calor", sentences: [
+        "En verano [hace calor].",
+        "[Hace calor], ¡quiero un helado!",
+      ]},
+      { sv: "det är kallt", es: "hace frío", sentences: [
+        "En invierno [hace frío] en Suecia.",
+        "[Hace frío], necesito una chaqueta.",
+      ]},
+      { sv: "det är blåsigt", es: "hace viento", sentences: [
+        "[Hace viento] en la playa.",
+        "Hoy [hace viento] y llueve.",
+      ]},
+      { sv: "det snöar", es: "nieva", sentences: [
+        "En diciembre [nieva] en Suecia.",
+        "¡Mira, [nieva]!",
+      ]},
+      { sv: "det regnar", es: "llueve", sentences: [
+        "Hoy [llueve] mucho.",
+        "Cuando [llueve], uso un paraguas.",
+      ]},
+      { sv: "det är molnigt", es: "está nublado", sentences: [
+        "Hoy [está nublado].",
+        "No hace sol, [está nublado].",
+      ]},
+    ],
+  },
+  {
     id: "2026-v50",
+    kid: "olivia",
+    lang: "en",
     title: "Vecka 50 – Numbers 0–20",
     due: "2026-12-07",
     note: "Siffror 0–20 på engelska.",
@@ -112,6 +172,8 @@ const WEEKS = [
   },
   {
     id: "2026-v49",
+    kid: "olivia",
+    lang: "en",
     title: "Vecka 49 – Food & school lunch",
     due: "2026-11-30",
     note: "Förhör mån 30/11 – tänk på att du ska kunna skriva in orden i meningar.",
@@ -180,6 +242,8 @@ const WEEKS = [
   },
   {
     id: "2026-v48",
+    kid: "olivia",
+    lang: "en",
     title: "Vecka 48 – Let's bake!",
     due: "2026-11-23",
     note: "Veckans glosor – tänk på att ni ska kunna skriva meningar med orden.",
@@ -244,6 +308,8 @@ const WEEKS = [
   },
   {
     id: "2026-v47",
+    kid: "olivia",
+    lang: "en",
     title: "Vecka 47 – Food & shopping",
     due: "2026-11-16",
     note: "Veckans glosor – tänk på att ni ska kunna skriva meningar med orden.",
@@ -312,6 +378,8 @@ const WEEKS = [
   },
   {
     id: "2026-v46",
+    kid: "olivia",
+    lang: "en",
     title: "Vecka 46 – At the restaurant",
     due: "2026-11-09",
     note: "Kom ihåg att ni även ska kunna skriva in orden i meningar.",
@@ -376,6 +444,8 @@ const WEEKS = [
   },
   {
     id: "2026-v41",
+    kid: "olivia",
+    lang: "en",
     title: "Vecka 41 – Clothes & colours",
     due: "2026-10-05",
     note: "Tänk på att ni ska kunna skriva meningar med orden.",

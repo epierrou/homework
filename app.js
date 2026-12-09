@@ -51,25 +51,34 @@ const norm = (s) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ")
 const plain = (sentence) => sentence.replace(/[[\]]/g, "");
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** Like norm(), but also ignores accents and ¿?¡!.,  – used to be kind about é/ñ on phones. */
+const fold = (s) => norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim();
+
+/* ---------- languages ---------- */
+
+const LANGS = {
+  en: { name: "engelska", adj: "engelskt", label: "English", flag: "🇬🇧", speech: "en-GB" },
+  es: { name: "spanska",  adj: "spanskt",  label: "Español", flag: "🇪🇸", speech: "es-ES" },
+};
+let L = LANGS.en; // language of the week being practised
+
 /* ---------- speech ---------- */
 
-let enVoice = null;
-function loadVoice() {
-  if (!("speechSynthesis" in window)) return;
+function findVoice() {
+  if (!("speechSynthesis" in window)) return null;
   const voices = speechSynthesis.getVoices();
-  enVoice = voices.find((v) => v.lang === "en-GB") ||
-            voices.find((v) => v.lang && v.lang.startsWith("en")) || null;
-}
-if ("speechSynthesis" in window) {
-  loadVoice();
-  speechSynthesis.onvoiceschanged = loadVoice;
+  const prefix = L.speech.slice(0, 2);
+  return voices.find((v) => v.lang === L.speech) ||
+         voices.find((v) => v.lang && v.lang.startsWith(prefix)) || null;
 }
 function speak(text, slow) {
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(plain(text));
-  u.lang = "en-GB";
-  if (enVoice) u.voice = enVoice;
+  u.lang = L.speech;
+  const voice = findVoice();
+  if (voice) u.voice = voice;
   u.rate = slow ? 0.6 : 0.9;
   speechSynthesis.speak(u);
 }
@@ -170,7 +179,7 @@ const MODES = [
   { id: "cards",  icon: "🃏", name: "Glosor",          desc: "Vänd korten och lär dig orden", run: flashcards },
   { id: "quiz",   icon: "❓", name: "Flerval",         desc: "Välj rätt översättning",       run: quiz },
   { id: "match",  icon: "🧩", name: "Para ihop",       desc: "Hitta paren så snabbt du kan", run: match },
-  { id: "spell",  icon: "⌨️", name: "Stava",           desc: "Skriv ordet på engelska",       run: spell },
+  { id: "spell",  icon: "⌨️", name: "Stava",           desc: "Skriv ordet själv",             run: spell },
   { id: "blank",  icon: "🕳️", name: "Lucktext",        desc: "Vilket ord saknas i meningen?", run: blanks, sentences: true },
   { id: "build",  icon: "🧱", name: "Bygg meningen",   desc: "Sätt orden i rätt ordning",     run: build, sentences: true },
   { id: "write",  icon: "✍️", name: "Skriv meningar",  desc: "Skriv egna meningar med orden", run: write },
@@ -231,17 +240,17 @@ function flashcards(week, mode) {
     shell.progress(known, total);
     if (!queue.length) return finish(week, mode, total, total);
     const w = queue[0];
-    const front = svFirst ? w.sv : w.en;
+    const front = svFirst ? w.sv : w.fl;
     const sentence = w.sentences && w.sentences[0];
 
     const card = h("button", { class: "flashcard", type: "button", "aria-label": "Vänd kortet" },
       h("div", { class: "face front" },
-        h("small", {}, svFirst ? "Svenska" : "English"),
+        h("small", {}, svFirst ? "Svenska" : L.label),
         h("div", { class: "card-word" }, front),
         h("small", { class: "hint" }, "Tryck för att vända 👆")),
       h("div", { class: "face back" },
-        h("small", {}, svFirst ? "English" : "Svenska"),
-        h("div", { class: "card-word" }, svFirst ? w.en : w.sv),
+        h("small", {}, svFirst ? L.label : "Svenska"),
+        h("div", { class: "card-word" }, svFirst ? w.fl : w.sv),
         sentence ? h("p", { class: "card-sentence" }, sentenceEl(sentence)) : null),
     );
     const answerRow = h("div", { class: "row hidden" },
@@ -251,15 +260,15 @@ function flashcards(week, mode) {
     card.addEventListener("click", () => {
       card.classList.toggle("flipped");
       answerRow.classList.remove("hidden");
-      if (card.classList.contains("flipped") || !svFirst) speak(w.en);
+      if (card.classList.contains("flipped") || !svFirst) speak(w.fl);
     });
-    if (!svFirst) speak(w.en);
+    if (!svFirst) speak(w.fl);
 
     shell.body.replaceChildren(
       h("div", { class: "toolbar" },
         h("button", { class: "chip", onclick: () => { svFirst = !svFirst; store.set("cardsDir", svFirst); show(); } },
-          svFirst ? "🇸🇪 → 🇬🇧  (byt håll)" : "🇬🇧 → 🇸🇪  (byt håll)"),
-        speakBtn(w.en, "Lyssna")),
+          svFirst ? `🇸🇪 → ${L.flag}  (byt håll)` : `${L.flag} → 🇸🇪  (byt håll)`),
+        speakBtn(w.fl, "Lyssna")),
       card,
       answerRow,
       h("p", { class: "muted center" }, `${queue.length} kort kvar`),
@@ -293,21 +302,21 @@ function quiz(week, mode) {
         e.currentTarget.classList.add(right ? "right" : "wrong");
         buttons[options.indexOf(w)].classList.add("right");
         beep(right);
-        speak(w.en);
+        speak(w.fl);
         next.classList.remove("hidden");
         if (right) setTimeout(() => { if (i === idx) { i++; show(); } }, 1100);
       },
-    }, toEn ? o.en : o.sv));
+    }, toEn ? o.fl : o.sv));
     const idx = i;
     const next = h("button", { class: "btn primary hidden", onclick: () => { i++; show(); } }, "Nästa →");
 
     shell.body.replaceChildren(
-      h("p", { class: "muted center" }, toEn ? "Vad heter det på engelska?" : "Vad betyder det på svenska?"),
-      h("div", { class: "prompt" }, toEn ? w.sv : w.en, toEn ? null : speakBtn(w.en)),
+      h("p", { class: "muted center" }, toEn ? `Vad heter det på ${L.name}?` : "Vad betyder det på svenska?"),
+      h("div", { class: "prompt" }, toEn ? w.sv : w.fl, toEn ? null : speakBtn(w.fl)),
       h("div", { class: "options" }, buttons),
       h("div", { class: "row" }, next),
     );
-    if (!toEn) speak(w.en);
+    if (!toEn) speak(w.fl);
   }
   show();
 }
@@ -346,7 +355,7 @@ function match(week, mode) {
         class: "tile " + side,
         onclick: () => {
           if (el.disabled) return;
-          if (side === "en") speak(w.en);
+          if (side === "en") speak(w.fl);
           if (!selected || selected.side === side) {
             if (selected) selected.el.classList.remove("sel");
             selected = { side, w, el };
@@ -366,12 +375,12 @@ function match(week, mode) {
           }
           selected = null;
         },
-      }, side === "sv" ? w.sv : w.en);
+      }, side === "sv" ? w.sv : w.fl);
       return el;
     };
 
     shell.body.replaceChildren(
-      h("p", { class: "muted center" }, `Runda ${r + 1} av ${rounds.length} – tryck på ett svenskt och ett engelskt ord som hör ihop`),
+      h("p", { class: "muted center" }, `Runda ${r + 1} av ${rounds.length} – tryck på ett svenskt och ett ${L.adj} ord som hör ihop`),
       h("div", { class: "match-grid" },
         h("div", { class: "col" }, shuffle(set).map((w) => tile(w, "sv"))),
         h("div", { class: "col" }, shuffle(set).map((w) => tile(w, "en")))),
@@ -400,7 +409,7 @@ function spell(week, mode) {
     let locked = false;
     const input = h("input", {
       class: "spell-input", type: "text", autocomplete: "off", autocapitalize: "off",
-      autocorrect: "off", spellcheck: "false", placeholder: "Skriv på engelska…", "aria-label": "Ditt svar",
+      autocorrect: "off", spellcheck: "false", placeholder: `Skriv på ${L.name}…`, "aria-label": "Ditt svar",
     });
     const feedback = h("div", { class: "feedback" });
     const next = h("button", { class: "btn primary hidden", onclick: () => show() }, "Nästa →");
@@ -412,20 +421,23 @@ function spell(week, mode) {
       if (!ans) return input.focus();
       locked = true;
       checkBtn.classList.add("hidden");
-      const right = ans === norm(w.en);
+      const exact = ans === norm(w.fl);
+      const right = exact || fold(ans) === fold(w.fl);
       if (!firstTry.has(w)) firstTry.set(w, right ? (hints ? 0.5 : 1) : 0);
       beep(right);
-      speak(w.en);
+      speak(w.fl);
       if (right) {
         input.classList.add("right");
-        feedback.replaceChildren(h("p", { class: "good-text" }, pick(["Rätt! 🎉", "Snyggt! ⭐", "Perfekt! 🙌", "Yes! 💥"])));
+        feedback.replaceChildren(h("div", {},
+          h("p", { class: "good-text" }, pick(["Rätt! 🎉", "Snyggt! ⭐", "Perfekt! 🙌", "Yes! 💥"])),
+          exact ? null : h("p", { class: "muted" }, "Tänk på stavningen: ", h("strong", {}, w.fl))));
         queue.shift(); done++;
-        setTimeout(() => { if (queue[0] !== w) show(); }, 1000);
+        setTimeout(() => { if (queue[0] !== w) show(); }, exact ? 1000 : 2200);
       } else {
         input.classList.add("wrong");
         feedback.replaceChildren(
           h("p", { class: "bad-text" }, "Nästan! Så här stavas det:"),
-          diffEl(ans, norm(w.en)),
+          diffEl(ans, norm(w.fl)),
           h("p", { class: "muted" }, "Ordet kommer tillbaka senare så du får försöka igen."));
         queue.push(queue.shift());
         next.classList.remove("hidden");
@@ -440,14 +452,14 @@ function spell(week, mode) {
     });
 
     shell.body.replaceChildren(
-      h("p", { class: "muted center" }, "Hur skriver man det här på engelska?"),
+      h("p", { class: "muted center" }, `Hur skriver man det här på ${L.name}?`),
       h("div", { class: "prompt" }, w.sv),
       input,
       h("div", { class: "row" },
-        h("button", { class: "chip", onclick: () => speak(w.en, true) }, "🔊 Lyssna (långsamt)"),
+        h("button", { class: "chip", onclick: () => speak(w.fl, true) }, "🔊 Lyssna (långsamt)"),
         h("button", { class: "chip", onclick: () => {
           if (locked) return;
-          const target = w.en;
+          const target = w.fl;
           const cur = input.value;
           let k = 0;
           while (k < cur.length && k < target.length && cur[k].toLowerCase() === target[k].toLowerCase()) k++;
@@ -502,7 +514,7 @@ function blanks(week, mode) {
         next.classList.remove("hidden");
         if (right) setTimeout(() => { if (i === idx) { i++; show(); } }, 2200);
       },
-    }, o.en));
+    }, o.fl));
 
     shell.body.replaceChildren(
       h("p", { class: "muted center" }, "Vilket ord passar i luckan?"),
@@ -581,7 +593,7 @@ function build(week, mode) {
     }
 
     shell.body.replaceChildren(
-      h("p", { class: "muted center" }, "Bygg en mening med ", h("strong", {}, w.en), ` (${w.sv})`),
+      h("p", { class: "muted center" }, "Bygg en mening med ", h("strong", {}, w.fl), ` (${w.sv})`),
       answer,
       pool,
       h("div", { class: "row" },
@@ -599,11 +611,11 @@ function build(week, mode) {
 
 function sentenceChecks(text, word) {
   const t = text.trim();
-  const re = new RegExp("(^|[^a-z])" + escapeRe(word.toLowerCase()), "i");
+  const re = new RegExp("(^|[^a-z0-9])" + escapeRe(fold(word)));
   return [
-    { ok: re.test(t), text: `Använder ordet "${word}"` },
+    { ok: re.test(fold(t)), text: `Använder "${word}"` },
     { ok: t.split(/\s+/).filter(Boolean).length >= 4, text: "Minst 4 ord" },
-    { ok: /^[A-Z0-9"']/.test(t), text: "Börjar med stor bokstav" },
+    { ok: /^[¿¡"']?[A-ZÅÄÖÁÉÍÓÚÑ0-9]/.test(t), text: "Börjar med stor bokstav" },
     { ok: /[.!?]["']?$/.test(t), text: "Slutar med . ! eller ?" },
   ];
 }
@@ -616,14 +628,14 @@ function write(week, mode) {
   let i = 0;
 
   function show() {
-    const count = words.filter((w) => saved[w.en]).length;
+    const count = words.filter((w) => saved[w.fl]).length;
     shell.progress(count, words.length);
     if (i >= words.length) {
       return finish(week, mode, count, words.length, mySentencesEl(week, saved));
     }
     const w = words[i];
-    const area = h("textarea", { class: "write-input", rows: "3", placeholder: `Skriv en mening på engelska med "${w.en}"…`, "aria-label": "Din mening" });
-    area.value = saved[w.en] || "";
+    const area = h("textarea", { class: "write-input", rows: "3", placeholder: `Skriv en mening på ${L.name} med "${w.fl}"…`, "aria-label": "Din mening" });
+    area.value = saved[w.fl] || "";
     const checklist = h("ul", { class: "checklist" });
     const feedback = h("div", { class: "feedback" });
     const examples = h("div", { class: "examples hidden" },
@@ -631,20 +643,20 @@ function write(week, mode) {
       (w.sentences || []).map((s) => h("p", { class: "sentence-box small" }, sentenceEl(s), " ", speakBtn(s))));
 
     function update() {
-      checklist.replaceChildren(...sentenceChecks(area.value, w.en).map((c) =>
+      checklist.replaceChildren(...sentenceChecks(area.value, w.fl).map((c) =>
         h("li", { class: c.ok ? "ok" : "" }, c.ok ? "✅ " : "⬜ ", c.text)));
     }
     area.addEventListener("input", update);
     update();
 
     function submit() {
-      const checks = sentenceChecks(area.value, w.en);
+      const checks = sentenceChecks(area.value, w.fl);
       if (checks.every((c) => c.ok)) {
-        saved[w.en] = area.value.trim();
+        saved[w.fl] = area.value.trim();
         store.set(key, saved);
         beep(true);
         confetti(15);
-        speak(saved[w.en]);
+        speak(saved[w.fl]);
         feedback.replaceChildren(h("p", { class: "good-text" }, pick(["Jättebra mening! ✍️", "Snyggt! 🌟", "Bra skrivet! 👏"])));
         setTimeout(() => { if (words[i] === w) { i++; show(); } }, 1600);
       } else {
@@ -655,7 +667,7 @@ function write(week, mode) {
 
     shell.body.replaceChildren(
       h("p", { class: "muted center" }, `Ord ${i + 1} av ${words.length}`),
-      h("div", { class: "prompt" }, w.en, " ", speakBtn(w.en), h("div", { class: "prompt-sub" }, w.sv)),
+      h("div", { class: "prompt" }, w.fl, " ", speakBtn(w.fl), h("div", { class: "prompt-sub" }, w.sv)),
       area,
       checklist,
       h("div", { class: "row" },
@@ -674,19 +686,37 @@ function write(week, mode) {
 }
 
 function mySentencesEl(week, saved) {
-  const list = week.words.filter((w) => saved[w.en]);
+  const list = week.words.filter((w) => saved[w.fl]);
   if (!list.length) return null;
   return h("div", { class: "my-sentences" },
     h("h2", {}, "📝 Mina meningar"),
-    h("ol", {}, list.map((w) => h("li", {}, saved[w.en], " ", speakBtn(saved[w.en])))));
+    h("ol", {}, list.map((w) => h("li", {}, saved[w.fl], " ", speakBtn(saved[w.fl])))));
 }
 
 /* ============================================================
  *  Pages
  * ============================================================ */
 
-function sortedWeeks() {
-  return WEEKS.slice().sort((a, b) => (b.due || "").localeCompare(a.due || ""));
+/* ---------- kids & weeks ---------- */
+
+// Every week belongs to one child (kid) and one language (lang). The foreign word is
+// stored under the language code (en: / es:) and copied to w.fl for the exercises.
+for (const week of WEEKS) {
+  week.kid = week.kid || KIDS[0].id;
+  week.lang = LANGS[week.lang] ? week.lang : "en";
+  for (const w of week.words) w.fl = w[week.lang] || w.fl || "";
+}
+const kidById = (id) => KIDS.find((k) => k.id === id);
+
+function useTheme(kid) {
+  const root = document.documentElement.style;
+  if (kid && kid.color) root.setProperty("--primary", kid.color);
+  else root.removeProperty("--primary");
+}
+
+function sortedWeeks(kidId) {
+  return WEEKS.filter((w) => w.kid === kidId)
+    .sort((a, b) => (b.due || "").localeCompare(a.due || ""));
 }
 
 function weekStars(week) {
@@ -696,27 +726,48 @@ function weekStars(week) {
 }
 const hasSentences = (week) => week.words.some((w) => w.sentences && w.sentences.length);
 
-function homePage() {
-  const weeks = sortedWeeks();
-  const muted = store.get("mute", false);
+function pickerPage() {
+  useTheme(null);
   app.replaceChildren(
     h("header", { class: "hero" },
       h("div", { class: "hero-emoji" }, "📚"),
       h("h1", {}, "Glosträning"),
-      h("p", {}, "Öva veckans engelska glosor – lycka till!"),
-      h("button", { class: "chip mute", onclick: () => { store.set("mute", !muted); homePage(); } }, muted ? "🔇 Ljud av" : "🔔 Ljud på")),
+      h("p", {}, "Vem ska öva idag?")),
+    h("section", { class: "kids" }, KIDS.map((kid) => {
+      const latest = sortedWeeks(kid.id)[0];
+      return h("a", { class: "kid-card", href: `#/k/${kid.id}`, style: `--kid:${kid.color}` },
+        h("span", { class: "kid-emoji" }, kid.emoji),
+        h("span", { class: "kid-name" }, kid.name),
+        latest ? h("span", { class: "kid-sub" }, LANGS[latest.lang].flag, " ", latest.title) : null);
+    })),
+    h("footer", { class: "foot" }, h("a", { href: "add.html" }, "➕ Lägg till nya glosor (för vuxna)")),
+  );
+}
+
+function kidPage(kid) {
+  useTheme(kid);
+  const weeks = sortedWeeks(kid.id);
+  const muted = store.get("mute", false);
+  app.replaceChildren(
+    h("header", { class: "topbar" },
+      h("a", { class: "back", href: "#/" }, "← Byt person"),
+      h("span"),
+      h("button", { class: "chip mute", onclick: () => { store.set("mute", !muted); kidPage(kid); } }, muted ? "🔇" : "🔔")),
+    h("header", { class: "hero" },
+      h("div", { class: "hero-emoji" }, kid.emoji),
+      h("h1", {}, `Hej ${kid.name}!`),
+      h("p", {}, "Välj vilka glosor du vill öva – lycka till!")),
     h("section", { class: "weeks" },
       weeks.length ? weeks.map((w, k) => {
         const { got, max } = weekStars(w);
         return h("a", { class: "week-card" + (k === 0 ? " current" : ""), href: `#/w/${w.id}` },
           k === 0 ? h("span", { class: "badge" }, "Veckans glosor") : null,
-          h("h2", {}, w.title),
+          h("h2", {}, LANGS[w.lang].flag, " ", w.title),
           h("p", { class: "muted" }, dueText(w.due)),
           h("p", { class: "muted" }, `${w.words.length} ord · ⭐ ${got}/${max}`),
           h("div", { class: "bar small" }, h("div", { class: "bar-fill", style: `width:${max ? (100 * got) / max : 0}%` })));
-      }) : h("p", {}, "Inga glosor ännu. Lägg till en vecka i data/words.js."),
+      }) : h("p", { class: "center" }, "Inga glosor ännu."),
     ),
-    h("footer", { class: "foot" }, h("a", { href: "add.html" }, "➕ Lägg till nya glosor (för vuxna)")),
   );
 }
 
@@ -726,11 +777,12 @@ function weekPage(week) {
   const sentencesOk = hasSentences(week);
   app.replaceChildren(
     h("header", { class: "topbar" },
-      h("a", { class: "back", href: "#/" }, "← Alla veckor"),
+      h("a", { class: "back", href: `#/k/${week.kid}` }, "← Alla veckor"),
       h("h1", {}, week.title),
       h("span", { class: "count" }, `⭐ ${got}/${max}`)),
     h("section", { class: "week-info" },
       h("p", { class: "due" }, dueText(week.due)),
+      h("p", { class: "note" }, LANGS[week.lang].flag, " ", LANGS[week.lang].name[0].toUpperCase() + LANGS[week.lang].name.slice(1)),
       week.note ? h("p", { class: "note" }, "📌 ", week.note) : null),
     h("h2", { class: "section-title" }, "Välj en övning"),
     h("section", { class: "modes" },
@@ -744,8 +796,8 @@ function weekPage(week) {
     h("section", { class: "word-list" },
       week.words.map((w) => h("div", { class: "word-row" },
         h("span", { class: "sv" }, w.sv),
-        h("span", { class: "en" }, w.en),
-        speakBtn(w.en)))),
+        h("span", { class: "en" }, w.fl),
+        speakBtn(w.fl)))),
   );
 }
 
@@ -756,14 +808,20 @@ function route() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   const [, page, weekId, modeId] = location.hash.split("/");
   window.scrollTo(0, 0);
+  if (page === "k") {
+    const kid = kidById(decodeURIComponent(weekId || ""));
+    if (kid) return kidPage(kid);
+  }
   if (page === "w") {
     const week = WEEKS.find((w) => w.id === decodeURIComponent(weekId || ""));
     if (week) {
+      L = LANGS[week.lang];
+      useTheme(kidById(week.kid));
       const mode = MODES.find((m) => m.id === modeId);
       return mode ? mode.run(week, mode) : weekPage(week);
     }
   }
-  homePage();
+  pickerPage();
 }
 window.addEventListener("hashchange", route);
 route();

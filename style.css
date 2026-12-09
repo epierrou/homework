@@ -245,3 +245,17 @@ mark { background: #ffe07a; border-radius: 6px; padding: 0 4px; font-weight: 800
   .modes { grid-template-columns: 1fr 1fr; }
   .option { font-size: 1rem; }
 }
+
+/* ---------- kid picker ---------- */
+.kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+.kid-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 28px 16px 22px; border-radius: 24px; text-decoration: none; color: var(--ink);
+  background: var(--card); box-shadow: var(--shadow); border: 4px solid var(--kid, var(--primary));
+  transition: transform .1s;
+}
+.kid-card:active { transform: translateY(2px); }
+.kid-emoji { font-size: 64px; line-height: 1; }
+.kid-name { font-size: 2rem; font-weight: 900; color: var(--kid, var(--primary)); }
+.kid-sub { font-size: .9rem; color: var(--muted); font-weight: 700; }
+.chip.mute { justify-self: end; }

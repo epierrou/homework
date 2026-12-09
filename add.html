@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css">
   <style>
     label { display: block; font-weight: 800; margin: 14px 0 4px; }
-    input, textarea { width: 100%; font: inherit; padding: 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+    input, textarea, select { width: 100%; font: inherit; padding: 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
     textarea { min-height: 220px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .95rem; }
     pre { background: #23213a; color: #e8e6ff; padding: 14px; border-radius: 12px; overflow: auto; font-size: .85rem; white-space: pre-wrap; }
     .box { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; margin: 14px 0; }
@@ -24,13 +24,17 @@
   </header>
 
   <div class="box">
+    <label for="kid">Vems glosor?</label>
+    <select id="kid"></select>
+    <label for="lang">Språk</label>
+    <select id="lang"><option value="en">🇬🇧 Engelska</option><option value="es">🇪🇸 Spanska</option></select>
     <label for="title">Rubrik</label>
     <input id="title" value="Vecka 49">
     <label for="due">Datum för förhöret</label>
     <input id="due" type="date">
     <label for="note">Meddelande från läraren (valfritt)</label>
     <input id="note" placeholder="Veckans glosor – tänk på att…">
-    <label for="words">Glosor – en per rad: <code>svenska - engelska</code></label>
+    <label for="words">Glosor – en per rad: <code>svenska - främmande språk</code></label>
     <p class="muted">Vill du ha exempelmeningar? Lägg till dem efter ett <code>|</code> och sätt
       [hakparenteser] runt ordet. Exempel:<br>
       <code>socker - sugar | Add some [sugar]. | I like [sugar].</code></p>
@@ -52,6 +56,7 @@
       skriva meningar åt dig utifrån en skärmdump på glosorna.</p>
   </div>
 </main>
+<script src="data/words.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const isoWeek = (d) => {
@@ -66,11 +71,13 @@
   $("due").value = next.toISOString().slice(0, 10);
   $("title").value = "Vecka " + isoWeek(next);
 
+  for (const k of KIDS) $("kid").append(new Option(k.name, k.id));
   const q = (s) => JSON.stringify(s.trim());
   function generate() {
     const due = $("due").value;
     const wk = due ? isoWeek(new Date(due + "T12:00:00")) : "x";
-    const id = (due ? due.slice(0, 4) : "ny") + "-v" + wk;
+    const kid = $("kid").value, lang = $("lang").value;
+    const id = kid + "-" + (due ? due.slice(0, 4) : "ny") + "-v" + wk;
     const lines = $("words").value.split("\n").map((l) => l.trim()).filter(Boolean);
     const words = lines.map((line) => {
       const [pair, ...sentences] = line.split("|");
@@ -79,12 +86,14 @@
       if (!sv || !en) return `      // KUNDE INTE LÄSA: ${line}`;
       const s = sentences.map((x) => x.trim()).filter(Boolean);
       return s.length
-        ? `      { sv: ${q(sv)}, en: ${q(en)}, sentences: [\n${s.map((x) => `        ${q(x)},`).join("\n")}\n      ]},`
-        : `      { sv: ${q(sv)}, en: ${q(en)}, sentences: [] },`;
+        ? `      { sv: ${q(sv)}, ${lang}: ${q(en)}, sentences: [\n${s.map((x) => `        ${q(x)},`).join("\n")}\n      ]},`
+        : `      { sv: ${q(sv)}, ${lang}: ${q(en)}, sentences: [] },`;
     });
     $("out").textContent =
 `  {
     id: ${q(id)},
+    kid: ${q(kid)},
+    lang: ${q(lang)},
     title: ${q($("title").value)},
     due: ${q(due)},
     note: ${q($("note").value)},
@@ -93,7 +102,7 @@ ${words.join("\n")}
     ],
   },`;
   }
-  ["title", "due", "note", "words"].forEach((id) => $(id).addEventListener("input", generate));
+  ["kid", "lang", "title", "due", "note", "words"].forEach((id) => $(id).addEventListener("input", generate));
   generate();
   $("copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("out").textContent); $("copy").textContent = "✅ Kopierat!"; }
